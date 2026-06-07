@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RRA Form Filler — Auth Callback</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080b10; color: #dde3ed;
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    }
+    .card {
+      background: #0d1117; border: 1px solid #0f172a;
+      border-radius: 10px; padding: 2.5rem; max-width: 560px; width: 90%;
+    }
+    h1 { font-family: 'Syne', sans-serif; font-size: 1.3rem; color: #f0f4f8; margin-bottom: 0.3rem; }
+    .sub { font-size: 0.68rem; color: #334155; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2rem; }
+    .status { font-size: 0.78rem; color: #64748b; margin-bottom: 1.25rem; line-height: 1.7; }
+    .code-box {
+      background: #040608; border: 1px solid #1e293b; border-radius: 6px;
+      padding: 1rem; font-size: 0.72rem; color: #38bdf8;
+      word-break: break-all; line-height: 1.6; margin-bottom: 1rem;
+      cursor: pointer; transition: border-color 0.2s;
+    }
+    .code-box:hover { border-color: #38bdf8; }
+    .copy-btn {
+      background: #0ea5e9; color: #080b10; border: none; border-radius: 5px;
+      padding: 0.55rem 1.1rem; font-family: 'DM Mono', monospace; font-size: 0.78rem;
+      font-weight: 500; cursor: pointer; transition: all 0.15s; width: 100%;
+    }
+    .copy-btn:hover { filter: brightness(1.15); }
+    .copy-btn.copied { background: #059669; color: #f0fdf4; }
+    .error { color: #fca5a5; font-size: 0.75rem; margin-top: 1rem; line-height: 1.6; }
+    .label { font-size: 0.62rem; color: #334155; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>RRA Form Filler</h1>
+    <div class="sub">OAuth Callback</div>
+    <div id="content"></div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code   = params.get("code");
+    const error  = params.get("error");
+    const el     = document.getElementById("content");
+
+    if (error) {
+      el.innerHTML = `
+        <div class="status">Authorisation was denied or failed.</div>
+        <div class="error">Error: <span id="err"></span><br><span id="errd"></span></div>
+      `;
+      document.getElementById("err").textContent  = error;
+      document.getElementById("errd").textContent = params.get("error_description") || "";
+    } else if (code) {
+      el.innerHTML = `
+        <div class="status">Authorisation successful. Copy the code below and paste it into the RRA Form Filler app.</div>
+        <div class="label">Auth code</div>
+        <div class="code-box" id="codebox" title="Click to copy"></div>
+        <button class="copy-btn" id="copybtn">Copy code</button>
+      `;
+      document.getElementById("codebox").textContent = code;
+      document.getElementById("copybtn").addEventListener("click", copyCode);
+      document.getElementById("codebox").addEventListener("click", copyCode);
+    } else {
+      el.innerHTML = `
+        <div class="status">No authorisation code found. This page is the OAuth callback for the RRA Form Filler. It should only be reached after completing the Atlassian login flow.</div>
+      `;
+    }
+
+    function copyCode() {
+      navigator.clipboard.writeText(code).then(() => {
+        const btn = document.getElementById("copybtn");
+        btn.textContent = "Copied ✓";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = "Copy code"; btn.classList.remove("copied"); }, 2500);
+      });
+    }
+  </script>
+</body>
+</html>
